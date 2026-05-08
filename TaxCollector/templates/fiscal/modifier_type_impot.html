@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Modifier un type d'impôt{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Modifier un type d'impôt</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'fiscal:liste_types_impot' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0">Modifier : {{ type_impot.libelle }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.libelle.id_for_label }}" class="form-label">
+                                    Libellé <span class="text-danger">*</span>
+                                </label>
+                                {{ form.libelle }}
+                                {% if form.libelle.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.libelle.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.taux_applicable.id_for_label }}" class="form-label">
+                                    Taux applicable (%) <span class="text-danger">*</span>
+                                </label>
+                                {{ form.taux_applicable }}
+                                {% if form.taux_applicable.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.taux_applicable.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Entrez 0 si non applicable</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.periodicite.id_for_label }}" class="form-label">
+                            Périodicité <span class="text-danger">*</span>
+                        </label>
+                        {{ form.periodicite }}
+                        {% if form.periodicite.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.periodicite.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">
+                            Description
+                        </label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.description.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Optionnel : description détaillée du type d'impôt</div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'fiscal:liste_types_impot' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Mettre à jour
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header">
+                <h6 class="mb-0">Informations actuelles</h6>
+            </div>
+            <div class="card-body">
+                <h6>Statistiques pour ce type d'impôt</h6>
+                <ul class="list-unstyled">
+                    <li><strong>Libellé:</strong> {{ type_impot.libelle }}</li>
+                    <li><strong>Taux:</strong> {{ type_impot.taux_applicable }}%</li>
+                    <li><strong>Périodicité:</strong> {{ type_impot.get_periodicite_display }}</li>
+                    <li><strong>Description:</strong> 
+                        {% if type_impot.description %}
+                            {{ type_impot.description|truncatewords:10 }}
+                        {% else %}
+                            Non définie
+                        {% endif %}
+                    </li>
+                </ul>
+                
+                <hr>
+                
+                <h6>Recettes associées</h6>
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> 
+                    La modification d'un type d'impôt affectera toutes les recettes associées.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

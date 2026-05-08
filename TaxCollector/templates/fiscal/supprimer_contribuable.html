@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Supprimer un contribuable{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Supprimer un contribuable</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'fiscal:liste_contribuables' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> 
+                    Confirmation de suppression
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h6><i class="bi bi-exclamation-circle"></i> Attention!</h6>
+                    <p>Vous êtes sur le point de supprimer le contribuable "<strong>{{ contribuable.nom_ou_raison_sociale }}</strong>".</p>
+                    <p>Cette action est <strong>irréversible</strong> et affectera toutes les recettes associées à ce contribuable.</p>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label"><strong>Nom ou raison sociale:</strong></label>
+                                <div class="form-control-plaintext">{{ contribuable.nom_ou_raison_sociale }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label"><strong>Identifiant fiscal:</strong></label>
+                                <div class="form-control-plaintext">{{ contribuable.identifiant_fiscal }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Adresse:</strong></label>
+                        <div class="form-control-plaintext">{{ contribuable.adresse }}</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Date de création:</strong></label>
+                        <div class="form-control-plaintext">{{ contribuable.date_creation|date:"d/m/Y H:i" }}</div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'fiscal:liste_contribuables' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Supprimer définitivement
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header">
+                <h6 class="mb-0">Conséquences de la suppression</h6>
+            </div>
+            <div class="card-body">
+                <h6>Impact sur les données</h6>
+                <ul class="list-unstyled text-danger">
+                    <li><i class="bi bi-x-circle"></i> Suppression du contribuable</li>
+                    <li><i class="bi bi-x-circle"></i> Perte de l'historique fiscal</li>
+                    <li><i class="bi bi-x-circle"></i> Impact sur les recettes existantes</li>
+                    <li><i class="bi bi-x-circle"></i> Perte des statistiques associées</li>
+                </ul>
+                
+                <hr>
+                
+                <h6>Alternative recommandée</h6>
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    Si le contribuable n'est plus actif, il est préférable de le conserver 
+                    pour l'historique fiscal plutôt que de le supprimer.
+                </div>
+                
+                <a href="{% url 'fiscal:modifier_contribuable' contribuable.pk %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-pencil"></i> Modifier au lieu de supprimer
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

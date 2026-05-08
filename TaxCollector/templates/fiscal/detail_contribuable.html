@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load fiscal_filters %}
+
+{% block page_title %}{{ contribuable.nom_ou_raison_sociale }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Informations du contribuable -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-person-circle"></i>
+                    Informations du contribuable
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Nom/Raison sociale:</strong><br>
+                    {{ contribuable.nom_ou_raison_sociale }}
+                </div>
+                <div class="mb-3">
+                    <strong>Identifiant fiscal:</strong><br>
+                    <code>{{ contribuable.identifiant_fiscal }}</code>
+                </div>
+                <div class="mb-3">
+                    <strong>Adresse:</strong><br>
+                    {{ contribuable.adresse|linebreaksbr }}
+                </div>
+                <div class="mb-3">
+                    <strong>Date de création:</strong><br>
+                    {{ contribuable.date_creation|date:"d/m/Y H:i" }}
+                </div>
+                
+                <hr>
+                
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <div class="h5 mb-0">{{ stats.nombre_versements }}</div>
+                            <small class="text-muted">Versements</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="h5 mb-0 text-success">{{ stats.total_verse|floatformat:2 }} €</div>
+                        <small class="text-muted">Total versé</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statistiques et recettes -->
+    <div class="col-lg-8 mb-4">
+        <!-- Répartition par type d'impôt -->
+        {% if stats_par_type %}
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-pie-chart"></i>
+                    Répartition par type d'impôt
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for stat in stats_par_type %}
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ stat.type.libelle }}</strong>
+                                <span class="badge bg-secondary ms-2">{{ stat.count }} versements</span>
+                            </div>
+                            <div class="text-end">
+                                <strong>{{ stat.total|floatformat:2 }} €</strong>
+                                <div class="small text-muted">{{ stat.percentage|floatformat:1 }}%</div>
+                            </div>
+                        </div>
+                        <div class="progress mt-2" style="height: 8px;">
+                            <div class="progress-bar" role="progressbar">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Liste des recettes -->
+        <div class="card shadow">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-receipt"></i>
+                    Historique des versements
+                </h6>
+                <a href="{% url 'fiscal:ajouter_recette' %}?contribuable={{ contribuable.id }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-circle"></i>
+                    Ajouter un versement
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recettes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Type d'impôt</th>
+                                    <th>Montant</th>
+                                    <th>Date</th>
+                                    <th>Référence</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for recette in recettes %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            {{ recette.type_impot.libelle }}
+                                        </span>
+                                        {% if recette.type_impot.taux_applicable %}
+                                            <br>
+                                            <small class="text-muted">{{ recette.type_impot.taux_applicable }}%</small>
+                                        {% endif %}
+                                    </td>
+                                    <td class="fw-bold text-success">
+                                        {{ recette.montant|floatformat:2 }} €
+                                    </td>
+                                    <td>{{ recette.date_paiement|date:"d/m/Y" }}</td>
+                                    <td>
+                                        {% if recette.reference_paiement %}
+                                            <code>{{ recette.reference_paiement }}</code>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'fiscal:modifier_recette' recette.id %}" class="btn btn-outline-primary" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a href="{% url 'fiscal:supprimer_recette' recette.id %}" class="btn btn-outline-danger" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Aucun versement enregistré</h5>
+                        <p class="text-muted">Ce contribuable n'a pas encore effectué de versement.</p>
+                        <a href="{% url 'fiscal:ajouter_recette' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i>
+                            Ajouter un versement
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between">
+            <a href="{% url 'fiscal:liste_recettes' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i>
+                Retour à la liste des recettes
+            </a>
+            <a href="/admin/fiscal/contribuable/{{ contribuable.id }}/change/" class="btn btn-outline-primary">
+                <i class="bi bi-gear"></i>
+                Modifier dans l'administration
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

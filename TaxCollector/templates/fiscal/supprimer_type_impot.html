@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Supprimer un type d'impôt{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Supprimer un type d'impôt</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'fiscal:liste_types_impot' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> 
+                    Confirmation de suppression
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h6><i class="bi bi-exclamation-circle"></i> Attention!</h6>
+                    <p>Vous êtes sur le point de supprimer le type d'impôt "<strong>{{ type_impot.libelle }}</strong>".</p>
+                    <p>Cette action est <strong>irréversible</strong> et affectera toutes les recettes associées à ce type d'impôt.</p>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label"><strong>Type d'impôt:</strong></label>
+                                <div class="form-control-plaintext">{{ type_impot.libelle }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label"><strong>Taux applicable:</strong></label>
+                                <div class="form-control-plaintext">{{ type_impot.taux_applicable }}%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label"><strong>Périodicité:</strong></label>
+                                <div class="form-control-plaintext">{{ type_impot.get_periodicite_display }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label"><strong>Description:</strong></label>
+                                <div class="form-control-plaintext">
+                                    {% if type_impot.description %}
+                                        {{ type_impot.description|truncatewords:10 }}
+                                    {% else %}
+                                        Non définie
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'fiscal:liste_types_impot' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Supprimer définitivement
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header">
+                <h6 class="mb-0">Conséquences de la suppression</h6>
+            </div>
+            <div class="card-body">
+                <h6>Impact sur les données</h6>
+                <ul class="list-unstyled text-danger">
+                    <li><i class="bi bi-x-circle"></i> Suppression du type d'impôt</li>
+                    <li><i class="bi bi-x-circle"></i> Perte des données associées</li>
+                    <li><i class="bi bi-x-circle"></i> Impact sur les recettes existantes</li>
+                </ul>
+                
+                <hr>
+                
+                <h6>Alternative recommandée</h6>
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    Si vous souhaitez simplement désactiver ce type d'impôt temporairement, 
+                    il est préférable de le modifier plutôt que de le supprimer.
+                </div>
+                
+                <a href="{% url 'fiscal:modifier_type_impot' type_impot.pk %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-pencil"></i> Modifier au lieu de supprimer
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

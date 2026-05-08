@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Recettes{% endblock %}
+
+{% block page_actions %}
+    <div class="btn-group">
+        <a href="{% url 'fiscal:ajouter_recette' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i>
+            Ajouter une recette
+        </a>
+    </div>
+{% endblock %}
+
+{% block content %}
+<!-- Formulaire de recherche et filtrage -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-funnel"></i>
+            Recherche et filtrage
+        </h6>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                {{ form.contribuable.label_tag }}
+                {{ form.contribuable }}
+                {% if form.contribuable.help_text %}
+                    <small class="form-text text-muted">{{ form.contribuable.help_text }}</small>
+                {% endif %}
+            </div>
+            <div class="col-md-2">
+                {{ form.type_impot.label_tag }}
+                {{ form.type_impot }}
+            </div>
+            <div class="col-md-2">
+                {{ form.montant_min.label_tag }}
+                {{ form.montant_min }}
+            </div>
+            <div class="col-md-2">
+                {{ form.montant_max.label_tag }}
+                {{ form.montant_max }}
+            </div>
+            <div class="col-md-2">
+                {{ form.date_debut.label_tag }}
+                {{ form.date_debut }}
+            </div>
+            <div class="col-md-2">
+                {{ form.date_fin.label_tag }}
+                {{ form.date_fin }}
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i>
+                    Rechercher
+                </button>
+                <a href="{% url 'fiscal:liste_recettes' %}" class="btn btn-secondary">
+                    <i class="bi bi-x-circle"></i>
+                    Réinitialiser
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Résultats -->
+<div class="card shadow">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-list-ul"></i>
+            Liste des recettes
+        </h6>
+        <div class="text-muted">
+            <small>
+                {{ total_recettes }} résultat{% if total_recettes > 1 %}s{% endif %} - 
+                Total: {{ total_montant|floatformat:2 }} €
+            </small>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Contribuable</th>
+                            <th>Type d'impôt</th>
+                            <th>Montant</th>
+                            <th>Date de paiement</th>
+                            <th>Référence</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for recette in page_obj %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'fiscal:detail_contribuable' recette.contribuable.id %}" class="text-decoration-none">
+                                    <strong>{{ recette.contribuable.nom_ou_raison_sociale }}</strong>
+                                </a>
+                                <br>
+                                <small class="text-muted">{{ recette.contribuable.identifiant_fiscal }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {{ recette.type_impot.libelle }}
+                                </span>
+                                {% if recette.type_impot.taux_applicable %}
+                                    <br>
+                                    <small class="text-muted">{{ recette.type_impot.taux_applicable }}%</small>
+                                {% endif %}
+                            </td>
+                            <td class="fw-bold text-success">
+                                {{ recette.montant|floatformat:2 }} €
+                            </td>
+                            <td>{{ recette.date_paiement|date:"d/m/Y" }}</td>
+                            <td>
+                                {% if recette.reference_paiement %}
+                                    <code>{{ recette.reference_paiement }}</code>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'fiscal:modifier_recette' recette.id %}" class="btn btn-outline-primary" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'fiscal:supprimer_recette' recette.id %}" class="btn btn-outline-danger" title="Supprimer">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+                <nav aria-label="Pagination des recettes">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                                    <i class="bi bi-chevron-double-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                                    <i class="bi bi-chevron-double-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-inbox fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Aucune recette trouvée</h5>
+                <p class="text-muted">
+                    {% if request.GET %}
+                        Essayez de modifier vos critères de recherche.
+                    {% else %}
+                        Commencez par ajouter votre première recette.
+                    {% endif %}
+                </p>
+                {% if not request.GET %}
+                    <a href="{% url 'fiscal:ajouter_recette' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i>
+                        Ajouter une recette
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

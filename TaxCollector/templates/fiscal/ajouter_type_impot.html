@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Ajouter un type d'impôt{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Ajouter un type d'impôt</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'fiscal:liste_types_impot' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0">Nouveau type d'impôt</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.libelle.id_for_label }}" class="form-label">
+                                    Libellé <span class="text-danger">*</span>
+                                </label>
+                                {{ form.libelle }}
+                                {% if form.libelle.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.libelle.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.taux_applicable.id_for_label }}" class="form-label">
+                                    Taux applicable (%) <span class="text-danger">*</span>
+                                </label>
+                                {{ form.taux_applicable }}
+                                {% if form.taux_applicable.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.taux_applicable.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Entrez 0 si non applicable</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.periodicite.id_for_label }}" class="form-label">
+                            Périodicité <span class="text-danger">*</span>
+                        </label>
+                        {{ form.periodicite }}
+                        {% if form.periodicite.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.periodicite.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">
+                            Description
+                        </label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.description.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Optionnel : description détaillée du type d'impôt</div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'fiscal:liste_types_impot' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header">
+                <h6 class="mb-0">Informations</h6>
+            </div>
+            <div class="card-body">
+                <h6>Types d'impôt courants</h6>
+                <ul class="list-unstyled">
+                    <li><strong>Impôt sur le revenu:</strong> Annuel, taux variable</li>
+                    <li><strong>TVA:</strong> Trimestriel, taux fixe</li>
+                    <li><strong>Taxe foncière:</strong> Annuel, basé sur la valeur immobilière</li>
+                    <li><strong>Impôt sur les sociétés:</strong> Annuel, pour les entreprises</li>
+                </ul>
+                
+                <hr>
+                
+                <h6>Périodicités disponibles</h6>
+                <ul class="list-unstyled">
+                    <li><span class="badge bg-primary">MENSUEL</span> - Prélèvement mensuel</li>
+                    <li><span class="badge bg-info">TRIMESTRIEL</span> - Tous les 3 mois</li>
+                    <li><span class="badge bg-success">ANNUEL</span> - Une fois par an</li>
+                    <li><span class="badge bg-warning">PONCTUEL</span> - Paiement unique</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+{% load fiscal_filters %}
+
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <!-- Cartes de statistiques -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2 stat-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Total des recettes
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{ total_recettes|floatformat:2 }} €
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-cash-stack fa-2x text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2 stat-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Nombre de recettes
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{ nombre_recettes }}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-receipt fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2 stat-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Contribuables
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{ nombre_contribuables }}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-people fa-2x text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2 stat-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Moyenne par recette
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {% if nombre_recettes > 0 %}{{ moyenne_recettes|floatformat:2 }} €{% else %}0 €{% endif %}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-calculator fa-2x text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Répartition par type d'impôt -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-pie-chart"></i>
+                    Répartition des recettes par type d'impôt
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if stats_par_type %}
+                    <div class="row">
+                        {% for stat in stats_par_type %}
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ stat.type.libelle }}</strong>
+                                    <span class="badge bg-secondary ms-2">{{ stat.count }} versements</span>
+                                </div>
+                                <div class="text-end">
+                                    <strong>{{ stat.total|floatformat:2 }} €</strong>
+                                    <div class="small text-muted">{{ stat.percentage|floatformat:1 }}%</div>
+                                </div>
+                            </div>
+                            <div class="progress mt-2" style="height: 8px;">
+                                <div class="progress-bar" role="progressbar" 
+                                     style="width: 50%; background-color: #007bff;">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">Aucune recette enregistrée</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Top contribuables -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-trophy"></i>
+                    Top contribuables
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if top_contribuables %}
+                    {% for contribuable in top_contribuables %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <a href="{% url 'fiscal:detail_contribuable' contribuable.id %}" class="text-decoration-none">
+                                {{ contribuable.nom_ou_raison_sociale }}
+                            </a>
+                        </div>
+                        <span class="badge bg-primary">{{ contribuable.total_verse|floatformat:2 }} €</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Aucun contribuable avec des versements</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recettes récentes -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-clock-history"></i>
+                    Recettes récentes (30 derniers jours)
+                </h6>
+                <a href="{% url 'fiscal:liste_recettes' %}" class="btn btn-sm btn-primary">
+                    Voir tout
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recettes_recentes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Contribuable</th>
+                                    <th>Type d'impôt</th>
+                                    <th>Montant</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for recette in recettes_recentes %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'fiscal:detail_contribuable' recette.contribuable.id %}" class="text-decoration-none">
+                                            {{ recette.contribuable.nom_ou_raison_sociale }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-tax" style="background-color: #6c757d;">
+                                            {{ recette.type_impot.libelle }}
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold">{{ recette.montant|floatformat:2 }} €</td>
+                                    <td>{{ recette.date_paiement|date:"d/m/Y" }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'fiscal:modifier_recette' recette.id %}" class="btn btn-outline-primary">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a href="{% url 'fiscal:supprimer_recette' recette.id %}" class="btn btn-outline-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">Aucune recette récente</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
