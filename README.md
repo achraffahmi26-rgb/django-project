@@ -6,7 +6,7 @@ d'assurer la traçabilité des entrées de fonds publics.
 
 > Projet développé par **Achraf Fahmi** dans un cadre académique.
 >
-> ⚠️ Version antérieure de l'application : la version la plus récente et
+> ⚠️ **Dépôt archivé** — ancienne version dupliquée. La version unique et
 > maintenue est [TaxCollector](https://github.com/achraffahmi26-rgb/TaxCollector).
 > Les montants sont affichés en euros (€), comme dans l'application d'origine.
 
