@@ -9,6 +9,7 @@ from .forms import RecetteForm, RecetteSearchForm, ContribuableForm, TypeImpotFo
 from .decorators import agent_tresor_required, analyste_fiscal_required, get_user_role, can_manage_contribuables, can_manage_types_impot, can_delete_recette
 
 
+@login_required
 def dashboard(request):
     """
     Tableau de bord principal avec statistiques
@@ -61,6 +62,7 @@ def dashboard(request):
     return render(request, 'fiscal/dashboard.html', context)
 
 
+@login_required
 def liste_recettes(request):
     """
     Liste des recettes avec recherche et filtrage
@@ -84,11 +86,11 @@ def liste_recettes(request):
             recettes = recettes.filter(type_impot=cleaned_data['type_impot'])
         
         # Filtre par montant minimum
-        if cleaned_data.get('montant_min'):
+        if cleaned_data.get('montant_min') is not None:
             recettes = recettes.filter(montant__gte=cleaned_data['montant_min'])
         
         # Filtre par montant maximum
-        if cleaned_data.get('montant_max'):
+        if cleaned_data.get('montant_max') is not None:
             recettes = recettes.filter(montant__lte=cleaned_data['montant_max'])
         
         # Filtre par date de début
@@ -162,6 +164,7 @@ def supprimer_recette(request, pk):
     return render(request, 'fiscal/supprimer_recette.html', {'recette': recette})
 
 
+@login_required
 def detail_contribuable(request, pk):
     """
     Détails d'un contribuable avec toutes ses recettes
@@ -180,7 +183,8 @@ def detail_contribuable(request, pk):
     for type_impot in TypeImpot.objects.all():
         total_type = recettes.filter(type_impot=type_impot).aggregate(total=Sum('montant'))['total'] or 0
         count_type = recettes.filter(type_impot=type_impot).count()
-        percentage = (total_type / stats['total_verse'] * 100) if stats['total_verse'] > 0 else 0
+        total_verse = stats['total_verse'] or 0
+        percentage = (total_type / total_verse * 100) if total_verse > 0 else 0
         if count_type > 0:
             stats_par_type.append({
                 'type': type_impot,
@@ -199,29 +203,33 @@ def detail_contribuable(request, pk):
     return render(request, 'fiscal/detail_contribuable.html', context)
 
 
+@login_required
 def api_stats_recettes(request):
     """
-    API pour les statistiques des recettes (pour graphiques)
+    API pour les statistiques des recettes (pour graphiques).
+    Agrégation par mois calendaire, du plus ancien au plus récent
+    (12 derniers mois, mois sans recette inclus à 0).
     """
-    # Statistiques mensuelles pour les 12 derniers mois
-    date_fin = datetime.now().date()
-    date_debut = date_fin - timedelta(days=365)
-    
-    recettes_mensuelles = []
-    for i in range(12):
-        mois_debut = date_fin - timedelta(days=30*i)
-        mois_fin = mois_debut + timedelta(days=30)
-        
-        total = Recette.objects.filter(
-            date_paiement__gte=mois_debut,
-            date_paiement__lt=mois_fin
-        ).aggregate(total=Sum('montant'))['total'] or 0
-        
-        recettes_mensuelles.append({
-            'mois': mois_debut.strftime('%Y-%m'),
-            'total': float(total)
-        })
-    
+    today = datetime.now().date()
+    # Premier jour du mois courant, puis reculer de 11 mois calendaires
+    year, month = today.year, today.month
+    months = []
+    for back in range(11, -1, -1):
+        y, m = year, month - back
+        while m <= 0:
+            m += 12
+            y -= 1
+        months.append((y, m))
+    totals = {
+        (row['date_paiement__year'], row['date_paiement__month']): row['total']
+        for row in Recette.objects.filter(
+            date_paiement__gte=datetime(months[0][0], months[0][1], 1).date()
+        ).values('date_paiement__year', 'date_paiement__month').annotate(total=Sum('montant'))
+    }
+    recettes_mensuelles = [
+        {'mois': f'{y:04d}-{m:02d}', 'total': float(totals.get((y, m)) or 0)}
+        for (y, m) in months
+    ]
     return JsonResponse({'recettes_mensuelles': recettes_mensuelles})
 
 
