@@ -5,6 +5,10 @@ de suivre les contributions par contribuable et par type de taxe, et
 d'assurer la traçabilité des entrées de fonds publics.
 
 > Projet développé par **Achraf Fahmi** dans un cadre académique.
+>
+> ⚠️ Version antérieure de l'application : la version la plus récente et
+> maintenue est [TaxCollector](https://github.com/achraffahmi26-rgb/TaxCollector).
+> Les montants sont affichés en euros (€), comme dans l'application d'origine.
 
 ## Aperçu
 
@@ -13,11 +17,11 @@ données de démonstration fictives._
 
 | Connexion | Tableau de bord |
 | --- | --- |
-| ![Page de connexion](docs/screenshots/01-login.png) | ![Tableau de bord](docs/screenshots/02-dashboard.png) |
+| <img src="docs/screenshots/01-login.png" alt="Page de connexion" width="430"> | <img src="docs/screenshots/02-dashboard.png" alt="Tableau de bord" width="430"> |
 | **Recettes : recherche et filtrage** | **Fiche contribuable** |
-| ![Liste des recettes](docs/screenshots/03-recettes.png) | ![Détail d'un contribuable](docs/screenshots/04-detail-contribuable.png) |
+| <img src="docs/screenshots/03-recettes.png" alt="Liste des recettes" width="430"> | <img src="docs/screenshots/04-detail-contribuable.png" alt="Détail d'un contribuable" width="430"> |
 | **Ajouter une recette** | **Contribuables** |
-| ![Formulaire d'ajout de recette](docs/screenshots/05-ajouter-recette.png) | ![Contribuables](docs/screenshots/06-contribuables.png) |
+| <img src="docs/screenshots/05-ajouter-recette.png" alt="Formulaire d'ajout de recette" width="430"> | <img src="docs/screenshots/06-contribuables.png" alt="Contribuables" width="430"> |
 
 - **Connexion** : accès protégé, toutes les pages de données exigent une authentification.
 - **Tableau de bord** : total des recettes, répartition par type d'impôt, principaux contribuables et recettes récentes.
